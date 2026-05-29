@@ -49,14 +49,12 @@ LOGIN_ROLES = {
 
 @router.get("/")
 def root(request: Request):
-    user = request.session.get("user")
-    if user:
-        return RedirectResponse(ROLE_HOME[user["role"]], status_code=303)
     return RedirectResponse("/login", status_code=303)
 
 
 @router.get("/login")
 def login_page(request: Request, role: str = ""):
+    clear_login_session(request)
     selected_role = role if role in LOGIN_ROLES else ""
     return templates.TemplateResponse(
         "auth/login.html",
