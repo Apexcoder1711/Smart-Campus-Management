@@ -64,7 +64,7 @@
               <td><span class="status-badge {{ row.status }}">{{ row.status|replace("_", " ")|title }}</span></td>
               <td>{{ row.reason }}</td>
               <td>{{ row.confidence if row.confidence is not none else "-" }}</td>
-              <td>{{ row.marked_at }}</td>
+              <td>{{ row.marked_at|format_datetime }}</td>
             </tr>
           {% endfor %}
         </tbody>

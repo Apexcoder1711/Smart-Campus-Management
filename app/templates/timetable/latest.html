@@ -3,17 +3,18 @@
 {% block page_heading %}Timetable{% endblock %}
 {% block content %}
 <section class="panel">
-  <div class="section-title">
-    <div>
-      <h2>{{ timetable.selected_day }} Timetable</h2>
-      {% if timetable.run %}
-        <p>{{ timetable.status|title }} | Generated {{ timetable.generated_label }} | {{ timetable.run_label }}</p>
-      {% else %}
-        <p>{{ timetable.message }}</p>
-      {% endif %}
-    </div>
-    <div class="button-row no-margin">
-      {% if user.role == "admin" %}
+  {% if user.role == "admin" %}
+    <div class="section-title">
+      <div>
+        <h2>{{ timetable.selected_day }} Timetable</h2>
+        {% if timetable.run %}
+          <p>{{ timetable.status|title }} | Generated {{ timetable.generated_label }} | {{ timetable.run_label }}</p>
+        {% else %}
+          <p>{{ timetable.message }}</p>
+        {% endif %}
+      </div>
+      <div class="button-row no-margin">
+        {% if user.role == "admin" %}
         <form method="post" action="/timetable/generate" class="generate-timetable-form">
           <select name="day" aria-label="Timetable day">
             {% for day_name in available_days %}
@@ -30,9 +31,10 @@
           </form>
         {% endif %}
         <button type="button" class="secondary-button" onclick="window.print()">Print</button>
-      {% endif %}
+        {% endif %}
+      </div>
     </div>
-  </div>
+  {% endif %}
 
   {% if user.role == "admin" %}
     <div class="generating-status" id="generating-status" hidden>
@@ -52,36 +54,38 @@
   {% endif %}
 
   {% if timetable.entries %}
-    <div class="summary-grid">
-      <article class="summary-card">
-        <span>Classes today</span>
-        <strong>{{ timetable.entries|length }}</strong>
-      </article>
-      <article class="summary-card">
-        <span>Sections</span>
-        <strong>{{ timetable.sections|length }}</strong>
-      </article>
-      <article class="summary-card">
-        <span>Teachers</span>
-        <strong>{{ timetable.teachers|length }}</strong>
-      </article>
-      <article class="summary-card">
-        <span>Teacher conflicts</span>
-        <strong>{{ timetable.metrics.teacher_conflicts or 0 }}</strong>
-      </article>
-      <article class="summary-card">
-        <span>Room conflicts</span>
-        <strong>{{ timetable.metrics.room_conflicts or 0 }}</strong>
-      </article>
-      <article class="summary-card">
-        <span>Free periods</span>
-        <strong>{{ timetable.metrics.free_periods or 0 }}</strong>
-      </article>
-      <article class="summary-card">
-        <span>Sports classes</span>
-        <strong>{{ timetable.metrics.sports_classes or 0 }}</strong>
-      </article>
-    </div>
+    {% if user.role == "admin" %}
+      <div class="summary-grid">
+        <article class="summary-card">
+          <span>Classes today</span>
+          <strong>{{ timetable.entries|length }}</strong>
+        </article>
+        <article class="summary-card">
+          <span>Sections</span>
+          <strong>{{ timetable.sections|length }}</strong>
+        </article>
+        <article class="summary-card">
+          <span>Teachers</span>
+          <strong>{{ timetable.teachers|length }}</strong>
+        </article>
+        <article class="summary-card">
+          <span>Teacher conflicts</span>
+          <strong>{{ timetable.metrics.teacher_conflicts or 0 }}</strong>
+        </article>
+        <article class="summary-card">
+          <span>Room conflicts</span>
+          <strong>{{ timetable.metrics.room_conflicts or 0 }}</strong>
+        </article>
+        <article class="summary-card">
+          <span>Free periods</span>
+          <strong>{{ timetable.metrics.free_periods or 0 }}</strong>
+        </article>
+        <article class="summary-card">
+          <span>Sports classes</span>
+          <strong>{{ timetable.metrics.sports_classes or 0 }}</strong>
+        </article>
+      </div>
+    {% endif %}
 
     {% if user.role == "admin" %}
       <form method="get" action="/timetable" class="timetable-filter-form">

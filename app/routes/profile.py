@@ -1,14 +1,47 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from urllib.parse import urlencode
 
 from app.auth.session import get_current_user
 from app.core.audit import audit_event
 from app.core.profile_photo import profile_photo_path, save_profile_photo
+from app.core.profile_completion import profile_completion_for_student, update_student_profile_links
+from app.core.roles import STUDENT
+from app.core.templates import templates
 
 router = APIRouter(prefix="/profile")
+
+
+@router.get("")
+def profile_page(request: Request, user: dict = Depends(get_current_user)):
+    if user["role"] != STUDENT:
+        return RedirectResponse(f"/{user['role']}/dashboard", status_code=303)
+    return templates.TemplateResponse(
+        "profile/student.html",
+        {
+            "request": request,
+            "user": user,
+            "completion": profile_completion_for_student(user),
+        },
+    )
+
+
+@router.post("/student")
+def update_student_profile(
+    request: Request,
+    skills: str = Form(""),
+    linkedin_url: str = Form(""),
+    github_url: str = Form(""),
+    user: dict = Depends(get_current_user),
+):
+    if user["role"] != STUDENT:
+        return RedirectResponse(f"/{user['role']}/dashboard", status_code=303)
+    ok, message = update_student_profile_links(user["id"], skills, linkedin_url, github_url)
+    audit_event("profile.student_update", user=user, request=request, ok=ok, message=message)
+    field = "message" if ok else "error"
+    return RedirectResponse(f"/profile?{urlencode({field: message})}", status_code=303)
 
 
 @router.get("/photo")

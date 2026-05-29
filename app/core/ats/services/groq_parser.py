@@ -6,6 +6,8 @@ from typing import Dict
 
 from groq import Groq
 
+from app.core.config import settings
+
 logger=logging.getLogger('ats_resume_scorer')
 
 
@@ -17,10 +19,11 @@ _client=None
 def _get_client()->Groq:
     global _client
     if _client is None:
-        api_key=os.getenv('GROQ_API_KEY')
+        api_key=os.getenv('GROQ_API_KEY') or settings.env("GROQ_API_KEY")
 
         if not api_key:
             raise ValueError("GROQ_API_KEY environment variable not set")
+        os.environ["GROQ_API_KEY"] = api_key
         _client=Groq(api_key=api_key, timeout=45.0)
     return _client
 

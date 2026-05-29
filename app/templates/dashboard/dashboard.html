@@ -93,6 +93,37 @@
 {% endif %}
 
 {% if user.role == "student" %}
+<section class="panel profile-completion-panel">
+  <div class="section-title">
+    <div>
+      <h2>Profile Completion</h2>
+      <p>{{ dashboard_summary.profile_completion.completed }}/{{ dashboard_summary.profile_completion.total }} items complete</p>
+    </div>
+    <strong class="completion-score">{{ dashboard_summary.profile_completion.percent }}%</strong>
+  </div>
+  <div class="completion-meter" aria-label="Profile completion {{ dashboard_summary.profile_completion.percent }}%">
+    <span style="width: {{ dashboard_summary.profile_completion.percent }}%"></span>
+  </div>
+  <div class="profile-check-grid">
+    {% for item in dashboard_summary.profile_completion.items %}
+      <article class="profile-check-card {% if item.complete %}is-complete{% endif %}">
+        <span class="profile-check-icon">{% if item.complete %}✓{% else %}!{% endif %}</span>
+        <div>
+          <strong>{{ item.label }}</strong>
+          <small>{{ item.detail }}</small>
+        </div>
+        {% if not item.complete %}
+          <a class="inline-link" href="{{ item.action_href }}">{{ item.action_label }}</a>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+  <div class="button-row">
+    <a class="secondary-link" href="/profile">Edit profile</a>
+    <a class="secondary-link" href="/ats">Upload resume</a>
+  </div>
+</section>
+
 <section class="panel">
   <div class="section-title">
     <div>

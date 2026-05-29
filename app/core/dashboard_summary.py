@@ -7,6 +7,7 @@ from app.core.alumni import count_posts_by_type, list_alumni_posts
 from app.core.analytics import admin_analytics_cards
 from app.core.events import list_events, registration_counts
 from app.core.module_catalog import MODULES
+from app.core.profile_completion import profile_completion_for_student
 from app.core.roles import ADMIN, STUDENT, TEACHER
 from app.core.supabase_client import SupabaseError, eq, rest_select
 from app.core.timetable_view import latest_timetable_for_user
@@ -23,6 +24,7 @@ class DashboardSummary:
     latest_attendance: dict
     student_attendance: dict
     teacher_attendance: dict
+    profile_completion: object | None
 
 
 def dashboard_summary_for_user(user: dict) -> DashboardSummary:
@@ -40,6 +42,7 @@ def dashboard_summary_for_user(user: dict) -> DashboardSummary:
         latest_attendance=latest_attendance,
         student_attendance=_student_attendance_summary(user["id"]) if user["role"] == STUDENT else {},
         teacher_attendance=_teacher_attendance_summary(user["id"], today_entries, latest_attendance) if user["role"] == TEACHER else {},
+        profile_completion=profile_completion_for_student(user) if user["role"] == STUDENT else None,
     )
 
 

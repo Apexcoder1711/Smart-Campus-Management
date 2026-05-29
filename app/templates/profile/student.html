@@ -1,0 +1,61 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Profile - Smart Campus{% endblock %}
+{% block page_heading %}Student Profile{% endblock %}
+{% block content %}
+<section class="panel profile-completion-panel">
+  <div class="section-title">
+    <div>
+      <h2>Profile Completion</h2>
+      <p>{{ completion.completed }}/{{ completion.total }} items complete</p>
+    </div>
+    <strong class="completion-score">{{ completion.percent }}%</strong>
+  </div>
+  <div class="completion-meter" aria-label="Profile completion {{ completion.percent }}%">
+    <span style="width: {{ completion.percent }}%"></span>
+  </div>
+  <div class="profile-check-grid">
+    {% for item in completion.items %}
+      <article class="profile-check-card {% if item.complete %}is-complete{% endif %}">
+        <span class="profile-check-icon">{% if item.complete %}✓{% else %}!{% endif %}</span>
+        <div>
+          <strong>{{ item.label }}</strong>
+          <small>{{ item.detail }}</small>
+        </div>
+        {% if not item.complete %}
+          <a class="inline-link" href="{{ item.action_href }}">{{ item.action_label }}</a>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-title">
+    <div>
+      <h2>Career Links</h2>
+      <p>These details improve your student profile and ATS readiness.</p>
+    </div>
+  </div>
+  <form method="post" action="/profile/student" class="profile-details-form">
+    <label>
+      Skills
+      <textarea name="skills" rows="4" placeholder="Python, FastAPI, SQL, React">{{ completion.student_profile.skills|join(", ") }}</textarea>
+      <small>Use comma-separated skills.</small>
+    </label>
+    <div class="input-grid">
+      <label>
+        LinkedIn URL
+        <input name="linkedin_url" type="url" value="{{ completion.student_profile.linkedin_url }}" placeholder="https://www.linkedin.com/in/username">
+      </label>
+      <label>
+        GitHub URL
+        <input name="github_url" type="url" value="{{ completion.student_profile.github_url }}" placeholder="https://github.com/username">
+      </label>
+    </div>
+    <div class="button-row">
+      <button type="submit">Save Profile</button>
+      <a class="secondary-link" href="/ats">Open ATS Resume Scorer</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
